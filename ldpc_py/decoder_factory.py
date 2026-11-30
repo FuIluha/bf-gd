@@ -1,4 +1,5 @@
 from .bin_ldpc_bf import BinLdpcBfDecoder
+from .bin_ldpc_gallager_a import BinLdpcGallagerADecoder
 from .bin_ldpc_ms import BinLdpcMsDecoder
 from .bin_ldpc_mgdbf import BinLdpcMgdbfDecoder
 from .bin_ldpc_sigmoid1 import BinLdpcSigmoid1Decoder
@@ -24,6 +25,7 @@ from .cpp_bin_ldpc_gf import CppBinLdpcGfDecoder
 
 _DECODER_TYPES = {
     "bit-flipping": BinLdpcBfDecoder,
+    "gallager a": BinLdpcGallagerADecoder,
     "min-sum": BinLdpcMsDecoder,
     "multi gradient descent bit-flipping": BinLdpcMgdbfDecoder,
     "sigmoid1 probabilistic momentum gradient descent bit-flipping": BinLdpcSigmoid1Decoder,

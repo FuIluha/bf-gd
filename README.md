@@ -10,6 +10,18 @@ Required parameters are:
 - `llr_scale` is applicable to the min-sum decoding algorithms.
 - `n_iterations` is the number of decoding iterations
 
+For Gallager A, set `type` to `BinaryLdpcCodec` and `algorithm` to `gallager a`
+in `experiment.codec`. The decoder uses the sign of the channel LLR and needs
+no `decoder_params`. A zero LLR, including a punctured position, is initialized
+as bit 0, following the hard-decision convention used by bit-flipping.
+
+Run the Gallager A experiment locally from the repository root.
+
+```console
+python3 ldpc_5g.py --k 120 --rate 0.2 --BG 2
+python3 main.py -c experiments/experiment_gallager_a.json --no-run-plots
+```
+
 For the erasure-add probabilistic momentum gradient descent bit-flipping decoder,
 use the algorithm name `erasure add probabilistic momentum gradient descent
 bit-flipping`. Its decoder parameters are:
