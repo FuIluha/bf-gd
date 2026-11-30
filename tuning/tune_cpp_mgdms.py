@@ -1,4 +1,4 @@
-"""Grid-search the momentum gradient-descent min-sum parameters at one SNR point."""
+"""Grid-search the C++ momentum gradient-descent min-sum parameters at one SNR point."""
 
 import argparse
 import copy
@@ -14,15 +14,20 @@ from ldpc_experiment import LdpcExperimentInstance, LdpcExperimentSettings
 from simulator_awgn_python.tools import load_json
 
 
-PROJECT_DIR = Path(__file__).resolve().parent
-DEFAULT_CONFIG = PROJECT_DIR / "experiments" / "experiment_mgdms.json"
-DEFAULT_OUTPUT = PROJECT_DIR / "params_mgdms.txt"
+PROJECT_DIR = Path(__file__).resolve().parent.parent
+DEFAULT_CONFIG = PROJECT_DIR / "experiments" / "experiment_cpp_mgdms.json"
+DEFAULT_OUTPUT = PROJECT_DIR / "params_cpp_mgdms.txt"
 
-DEFAULT_LEARNING_RATES = (0.75,)
-DEFAULT_LEARNING_RATE_DECAYS = (0.03,)
-DEFAULT_ALPHAS = (2.0,)
-DEFAULT_L2 = (1.2,)
-DEFAULT_MOMENTUM_VALUES = tuple(np.round(np.arange(0.0, 0.95 + 1e-9, 0.05), 6))
+import numpy as np
+
+
+DEFAULT_LEARNING_RATES = (0.4, 0.55, 0.7, 0.8, 0.9, 1.0)
+DEFAULT_LEARNING_RATE_DECAYS = (0.0, 0.02, 0.05, 0.1)
+DEFAULT_ALPHAS = (1.0, 1.25, 1.5, 2.0)
+DEFAULT_L2 = (1.0, 1.15, 1.25, 1.35, 1.5)
+DEFAULT_MOMENTUM_VALUES = (0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7)
+
+
 
 _BASE_EXPERIMENT = None
 _SNR_DB = None
@@ -44,7 +49,7 @@ def comma_separated_floats(value):
 def parse_args():
     parser = argparse.ArgumentParser(
         description=(
-            "Search momentum GDMS hyperparameters using FER at a fixed SNR. "
+            "Search C++ MGDMS hyperparameters using FER at a fixed SNR. "
             "Every new best result is saved immediately."
         )
     )
@@ -120,11 +125,8 @@ def validate_args(args):
 def load_base_experiment(config_path):
     config = load_json(str(config_path))
     experiment = config["experiment"]
-    if experiment["codec"].get("algorithm") not in {
-        "momentum gradient descent min-sum",
-        "cpp momentum gradient descent min-sum",
-    }:
-        raise ValueError("the selected config must use the Python or C++ momentum GDMS decoder")
+    if experiment["codec"].get("algorithm") != "cpp momentum gradient descent min-sum":
+        raise ValueError("the selected config must use the C++ momentum GDMS decoder")
     return experiment, config.get("simulation", {})
 
 
@@ -284,7 +286,7 @@ def main():
     workers = min(args.workers or default_workers(simulation_config), len(candidates))
     output_path = args.output.resolve()
     print(
-        f"MGDMS search: SNR={args.snr:g} dB, "
+        f"CPP MGDMS search: SNR={args.snr:g} dB, "
         f"max_trials={args.trials}, target_errors={args.max_errors}, "
         f"parameter_sets={len(candidates)}, workers={workers}",
         flush=True,
