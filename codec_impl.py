@@ -349,6 +349,7 @@ class BinaryLdpcCodec(BinaryCodecBase):
                 "Decoder parameters must be a dictionary"
             )
 
+        decoder_params = {**self.decoder_params, "is_azcw": self.is_azcw()}
         self.decoder_impl = create_decoder(
             self.algorithm,
             self.alist_path,
@@ -356,7 +357,7 @@ class BinaryLdpcCodec(BinaryCodecBase):
             n_checks=self.pcm_shape[0],
             n_iterations=self.n_iterations,
             is_systematic=self.is_systematic,
-            **self.decoder_params,
+            **decoder_params,
         )
 
     def get_inf_bits_count(self):
