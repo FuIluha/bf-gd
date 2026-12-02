@@ -1,0 +1,13 @@
+{
+  "channel": "bec",
+  "experiment": {
+    "pcm": "codes/ldpc_savin_4_8_12_24_Zc54_pcm.alist",
+    "n_iterations": 50
+  },
+  "simulation": {
+    "epsilon": [0, 0.2, 0.4, 0.6, 1],
+    "frames": 1000,
+    "seed": 1,
+    "output": "data/bec_savin.txt"
+  }
+}
