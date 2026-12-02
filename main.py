@@ -41,14 +41,27 @@ def single_run(config_filename='experiment.json', snr_db=-8.0):
     print(data)
 
 
-if __name__ == '__main__':
-    from simulator_awgn_python.simulator import run_all_experiments
-    # Usage: python3 main.py --config=experiment.json
-    # Default file is experiment.json
-    # To create the proposed code to simulate, run the following command:
-    # python3 ldpc_5g.py --k=120 --rate=0.2 --BG=2
+def main():
+    from simulator_awgn_python.simulator import cmdline_argparser, run_all_experiments
+
+    args = cmdline_argparser()
+    config = load_json(args.config)
+    channel = config.get('channel', 'awgn')
+    if channel == 'bec':
+        from bec_experiment import run_bec_experiment
+
+        try:
+            output = run_bec_experiment(config, config_path=args.config)
+        except (KeyError, OSError, TypeError, ValueError) as exc:
+            raise SystemExit(f'BEC experiment failed: {exc}') from exc
+        print(f'BEC results: {output}')
+        return
+    if channel != 'awgn':
+        raise SystemExit(f'Unsupported channel: {channel!r}')
 
     compile_all()
-    # Debug new experiments with a single_run function
-    # single_run()
-    run_all_experiments(LdpcExperimentSettings, LdpcExperimentInstance, LdpcDataEntry)
+    run_all_experiments(LdpcExperimentSettings, LdpcExperimentInstance, LdpcDataEntry, args=args)
+
+
+if __name__ == '__main__':
+    main()

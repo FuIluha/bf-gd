@@ -1,6 +1,6 @@
-# LDPC simulator in the AWGN channel
+# LDPC simulator for AWGN and BEC
 
-## Usage
+## AWGN usage
 This module utilizes a parallel simulator submodule. To run the experiment, specify the `experiment` section in the experiment JSON file.
 Required parameters are:
 - `src_dir` source dir containing code description
@@ -52,6 +52,29 @@ The JSON file specifying code contains the following parameters:
 - `inf_bits` specifies indices of information bits. If this parameter is missing, then the output bit error rate will be evaluated using a whole codeword.
 
 See [example.sh](example.sh) for more details.
+
+## Binary erasure channel (BEC)
+
+Run a BEC experiment from the repository root:
+
+```console
+python3 ldpc_qc_matrix.py -c ldpc_savin_4_8_12_24.txt --Zc 54
+python3 main.py -c experiments/experiment_bec.json
+```
+
+The [BEC configuration](experiments/experiment_bec.json) specifies a binary
+ALIST matrix, the iteration limit, an epsilon grid, the number of frames per
+point, a seed, and the output path. Each frame transmits the all-zero codeword
+without puncturing. The channel independently erases each bit with probability
+`epsilon`. Flooding belief propagation uses the same iteration convention as
+the BEC decoder in `ldpc-density-evolution`.
+
+The experiment writes a tab-separated table to `data/bec_savin.txt`. Use
+`residual_erasure_rate` to compare with density evolution. It counts unresolved
+bits among all transmitted bits. The expected BER with an independent fair
+guess for each unresolved bit is half that rate. `frame_erasure_rate` is the
+fraction of frames with at least one unresolved bit. BEC runs use a fixed
+number of frames per point and write the table directly.
 
 ## Interactive decision-energy explorer
 

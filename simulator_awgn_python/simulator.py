@@ -37,7 +37,7 @@ from .data_storage import DataStorage, DataEntry
 from .bitrate import BitratePrinter
 
 
-def run_all_experiments(config_type, experiment_type, data_type=DataEntry):
+def run_all_experiments(config_type, experiment_type, data_type=DataEntry, *, args=None):
     """
     Main simulation script
     :param config_type: a type of experiment configuration class (see demo)
@@ -45,7 +45,7 @@ def run_all_experiments(config_type, experiment_type, data_type=DataEntry):
     :param data_type: type of data entry. Required to restore data from pickle files correctly
     Experiment must take a config instance as constructor input
     """
-    SimulatorApp(config_type, experiment_type, data_type).run()
+    SimulatorApp(config_type, experiment_type, data_type, args=args).run()
 
 
 class SimulatorApp:
@@ -57,8 +57,8 @@ class SimulatorApp:
     - Option to start live plot servers
     - Option to stop live plot servers after the simulation ends
     """
-    def __init__(self, config_type, experiment_type, data_type=DataEntry):
-        self.args = cmdline_argparser() # Command line arguments
+    def __init__(self, config_type, experiment_type, data_type=DataEntry, *, args=None):
+        self.args = cmdline_argparser() if args is None else args
         self.data_type = data_type  # Output data type
         self.experiment_type = experiment_type  # Experiment instance type
         self.settings = Settings(self.args.config, config_type)  # Settings
